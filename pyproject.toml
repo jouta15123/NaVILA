@@ -33,7 +33,26 @@ vila-eval = "llava.cli.eval:main"
 
 [project.optional-dependencies]
 train = ["deepspeed==0.9.5", "ninja", "wandb"]
-eval = ["word2number", "Levenshtein", "nltk", "pywsd", "lmms-eval"]
+eval = [
+    "word2number",
+    "Levenshtein",
+    "nltk",
+    "pywsd",
+    "lmms-eval",
+    "attrs>=19.1.0",
+    "dtw==1.4.0",
+    "fastdtw==0.3.4",
+    "gdown",
+    "gym==0.17.3",
+    "jsonlines",
+    "lmdb",
+    "msgpack-numpy",
+    "networkx",
+    "tb-nightly",
+    "tensorflow",
+    "tqdm>=4.0.0",
+    "yacs>=0.1.5",
+]
 
 [project.urls]
 "Homepage" = "https://hanlab.mit.edu/projects/vila"

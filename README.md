@@ -109,46 +109,56 @@ The pretrain model to start from is provided in [a8cheng/navila-siglip-llama3-8b
 
 This repository builds on [VLN-CE](https://github.com/jacobkrantz/VLN-CE), which relies on older versions of [Habitat-Lab](https://github.com/facebookresearch/habitat-lab/tree/v0.1.7) and [Habitat-Sim](https://github.com/facebookresearch/habitat-lab/tree/v0.1.7). The installation process requires several modifications and can be complex.
 
-1. Create a Conda Environment with Python 3.10
-```bash
-conda create -n navila-eval python=3.10
-conda activate navila-eval
-```
+You can now prepare the environment either with [uv](https://docs.astral.sh/uv/) or by following the legacy Conda flow.
 
-2. Build Habitat-Sim & Lab (v0.1.7) from **Source**
+#### Option A: uv-based environment (recommended)
 
-Follow the [VLN-CE setup guide](https://github.com/jacobkrantz/VLN-CE?tab=readme-ov-file#setup).
-To resolve NumPy compatibility issues, apply the following hotfix:
-```bash
-python evaluation/scripts/habitat_sim_autofix.py # replace habitat_sim/utils/common.py
-```
+1. Install uv and ensure it is available on your PATH.
+2. From the repository root, run the helper script (the environment directory defaults to `.venv`):
+   ```bash
+   ./environment_setup_uv.sh [.venv]
+   ```
+   The script creates a Python 3.10 virtual environment, installs `vila[eval]`, pulls the FlashAttention wheel, pins `webdataset==0.1.103`, patches the bundled `transformers`/`deepspeed` code, and attempts to run the Habitat-Sim hotfix.
+3. Build Habitat-Lab & Habitat-Sim (v0.1.7) from **source** by following the [VLN-CE setup guide](https://github.com/jacobkrantz/VLN-CE?tab=readme-ov-file#setup). After the build completes, activate the environment and rerun the hotfix:
+   ```bash
+   source .venv/bin/activate
+   python evaluation/scripts/habitat_sim_autofix.py
+   ```
+4. Activate the environment whenever you need to run evaluation:
+   ```bash
+   source .venv/bin/activate  # replace with your custom path if different
+   ```
 
-3. Install VLN-CE Dependencies
-```bash
-pip install -r evaluation/requirements.txt
-```
+#### Option B: Conda-based setup (legacy)
 
-4. Install VILA Dependencies
-```bash
-# Install FlashAttention2
-pip install https://github.com/Dao-AILab/flash-attention/releases/download/v2.5.8/flash_attn-2.5.8+cu122torch2.3cxx11abiFALSE-cp310-cp310-linux_x86_64.whl
-
-# Install VILA (assum in root dir)
-pip install -e .
-pip install -e ".[train]"
-pip install -e ".[eval]"
-
-# Install HF's Transformers
-pip install git+https://github.com/huggingface/transformers@v4.37.2
-site_pkg_path=$(python -c 'import site; print(site.getsitepackages()[0])')
-cp -rv ./llava/train/transformers_replace/* $site_pkg_path/transformers/
-cp -rv ./llava/train/deepspeed_replace/* $site_pkg_path/deepspeed/
-```
-
-5. Fix WebDataset Version for VLN-CE Compatibility
-```bash
-pip install webdataset==0.1.103
-```
+1. Create a Conda environment with Python 3.10 and activate it:
+   ```bash
+   conda create -n navila-eval python=3.10
+   conda activate navila-eval
+   ```
+2. Build Habitat-Sim & Lab (v0.1.7) from **source** following the [VLN-CE setup guide](https://github.com/jacobkrantz/VLN-CE?tab=readme-ov-file#setup), then apply the NumPy hotfix:
+   ```bash
+   python evaluation/scripts/habitat_sim_autofix.py  # replace habitat_sim/utils/common.py
+   ```
+3. Install VLN-CE dependencies:
+   ```bash
+   pip install -r evaluation/requirements.txt
+   ```
+4. Install VILA dependencies:
+   ```bash
+   pip install https://github.com/Dao-AILab/flash-attention/releases/download/v2.5.8/flash_attn-2.5.8+cu122torch2.3cxx11abiFALSE-cp310-cp310-linux_x86_64.whl
+   pip install -e .
+   pip install -e ".[train]"
+   pip install -e ".[eval]"
+   pip install git+https://github.com/huggingface/transformers@v4.37.2
+   site_pkg_path=$(python -c 'import site; print(site.getsitepackages()[0])')
+   cp -rv ./llava/train/transformers_replace/* $site_pkg_path/transformers/
+   cp -rv ./llava/train/deepspeed_replace/* $site_pkg_path/deepspeed/
+   ```
+5. Fix the WebDataset version for VLN-CE compatibility:
+   ```bash
+   pip install webdataset==0.1.103
+   ```
 
 ### Data
 Please follow [VLN-CE](https://github.com/jacobkrantz/VLN-CE) and download R2R and RxR annotations, and scene data inside the `evaluation/data` folder. The data should have structure like:
